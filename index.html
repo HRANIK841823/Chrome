@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>HR | Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@500&family=Hind+Siliguri:wght@600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --card-bg: rgba(30, 41, 59, 0.4);
+            --accent: #38bdf8;
+            --secondary: #818cf8;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --danger: #fb7185;
+            --success: #4ade80;
+            --phrase-color: #fbbf24;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            /* Force dark mode browser elements like scrollbars */
+            color-scheme: dark; 
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 50%),
+                linear-gradient(rgba(15, 23, 42, 0.9) 1px, transparent 1px), 
+                linear-gradient(90deg, rgba(15, 23, 42, 0.9) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-nav {
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .date-display {
+            font-family: 'Fira Code', monospace;
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+
+        .islamic-phrase {
+            font-family: 'Inter', sans-serif;
+            color: var(--phrase-color);
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 10px;
+            transform: scale(1.1);
+        }
+
+        .main-hr-title {
+            font-size: 8rem;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1;
+            background: linear-gradient(to bottom, #fff 40%, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.2));
+        }
+
+        .clock {
+            font-family: 'Fira Code', monospace;
+            font-size: 2.8rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .search-bar {
+            width: 450px;
+            padding: 16px 30px;
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(30, 41, 59, 0.8);
+            color: white;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.2);
+            width: 480px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 380px 1fr 380px;
+            gap: 40px;
+            padding: 0 50px 50px 50px;
+            flex-grow: 1;
+            box-sizing: border-box;
+            height: calc(100vh - 380px);
+        }
+
+        .sidebar {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 35px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+
+        .side-heading {
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent);
+            padding-left: 15px;
+        }
+
+        .task-input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+            outline: none;
+            font-size: 1rem;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+
+        .list-container { overflow-y: auto; flex-grow: 1; padding-right: 5px; }
+        .list-container::-webkit-scrollbar { width: 5px; }
+        .list-container::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.2); border-radius: 10px; }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid transparent;
+        }
+
+        .item-row:hover { border-color: rgba(56, 189, 248, 0.3); }
+        .item-row span { font-size: 1rem; flex-grow: 1; margin-left: 15px; }
+
+        .proj-card {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), transparent);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            padding: 18px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete-btn { color: var(--danger); cursor: pointer; background: none; border: none; font-size: 1.4rem; }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn {
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.06);
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+        .tab-btn.active { background: var(--accent); color: var(--bg); }
+
+        .tab-content { display: none; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 480px; }
+        .tab-content.active { display: grid; }
+
+        .nav-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: white;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+        .nav-card:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.1); }
+
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="date-display" id="date">LOADING...</div>
+    <div class="islamic-phrase">Hasbunallaho wa ni'mal wakeel</div>
+</div>
+
+<div class="center-content">
+   
+    <div class="clock main-hr-title" id="clock">00:00:00</div>
+
+    <input type="text" class="search-bar" placeholder="Search Google..." 
+    onkeypress="if(event.key==='Enter'){window.location='https://www.google.com/search?q='+this.value}">
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'dev')">DEV</button>
+        <button class="tab-btn" onclick="openTab(event, 'research')">AI</button>
+        <button class="tab-btn" onclick="openTab(event, 'daily')">UTILITIES</button>
+    </div>
+
+    <div id="dev" class="tab-content active">
+        <a href="https://phitron.gitbook.io/algorithm/" class="nav-card">Algorithms</a>
+        <a href="https://github.com/phitronio/Python-for-ML/tree/main" class="nav-card">ML GitHub</a>
+        <a href="https://leetcode.com" class="nav-card">LeetCode</a>
+        <a href="https://phitron.gitbook.io/django/" class="nav-card">Django</a>
+    </div>
+    <div id="research" class="tab-content">
+        <a href="https://kaggle.com" class="nav-card">Kaggle</a>
+        <a href="https://huggingface.co" class="nav-card">HuggingFace</a>
+        <a href="https://arxiv.org" class="nav-card">arXiv</a>
+        <a href="https://colab.research.google.com" class="nav-card">Colab</a>
+    </div>
+    <div id="daily" class="tab-content">
+        <a href="https://chat.openai.com" class="nav-card">ChatGPT</a>
+        <a href="https://gemini.google.com" class="nav-card">Gemini</a>
+        <a href="https://notion.so" class="nav-card">Notion</a>
+        <a href="https://youtube.com" class="nav-card">YouTube</a>
+    </div>
+</div>
+
+<div class="main-layout">
+    <div class="sidebar">
+        <div class="side-heading">Daily Checklist</div>
+        <input type="text" id="taskInput" class="task-input" placeholder="+ Add task...">
+        <div class="list-container" id="taskList"></div>
+    </div>
+
+    <div></div>
+
+    <div class="sidebar">
+        <div class="side-heading">Project Board</div>
+        <input type="text" id="projTitle" class="task-input" placeholder="+ Add project..." onkeypress="if(event.key==='Enter') addProject()">
+        <div class="list-container" id="projectList"></div>
+    </div>
+</div>
+
+<script>
+    function updateClock(){
+        const now = new Date();
+        document.getElementById("clock").innerText = now.toLocaleTimeString([], {hour12: false});
+        document.getElementById("date").innerText = now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}).toUpperCase();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function openTab(evt, tabName) {
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    let tasks = JSON.parse(localStorage.getItem('hr_tasks')) || [];
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        if (input.value) { tasks.push(input.value); input.value = ""; renderTasks(); }
+    }
+    document.getElementById('taskInput').addEventListener('keypress', (e) => { if(e.key==='Enter') addTask(); });
+    function renderTasks() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = tasks.map((t, i) => `
+            <div class="item-row">
+                <input type="checkbox" style="width:20px; height:20px; accent-color:var(--accent);">
+                <span>${t}</span>
+                <button class="delete-btn" onclick="tasks.splice(${i},1); renderTasks();">&times;</button>
+            </div>
+        `).join('');
+        localStorage.setItem('hr_tasks', JSON.stringify(tasks));
+    }
+
+    let projects = JSON.parse(localStorage.getItem('hr_projects')) || [];
+    function addProject() {
+        const t = document.getElementById('projTitle');
+        if (t.value) { projects.push(t.value); t.value=""; renderProjects(); }
+    }
+    function renderProjects() {
+        const list = document.getElementById('projectList');
+        list.innerHTML = projects.map((p, i) => `
+            <div class="proj-card">
+                <span>${p}</span>
+                <button class="delete-btn" onclick="projects.splice(${i},1); renderProjects();">&times;</button>
+            </div>
+        `).join('');
+        localStorage.setItem('hr_projects', JSON.stringify(projects));
+    }
+
+    renderTasks();
+    renderProjects();
+</script>
+
+</body>
+</html>
